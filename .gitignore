@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.eggs/
+*.egg-info/
+dist/
+build/
+
+# Django
+*.sqlite3
+db.sqlite3
+/staticfiles/
+/static/
+/media/
+
+# Environment
+.env
+.env.bak
+*.env
+
+# VS Code
+.vscode/
+
+# Virtual Environment
+venv/
+env/
+.venv/
+
+# Byte-compiled
+*.log
+*.pot
+*.pyc
+*.tmp
+
+# OS files
+.DS_Store
+Thumbs.db

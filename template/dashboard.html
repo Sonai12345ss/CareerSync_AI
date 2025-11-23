@@ -1,0 +1,192 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard – CareerSync AI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <style>
+    .fade-slide {
+      animation: fadeSlide 0.8s ease-out;
+    }
+    @keyframes fadeSlide {
+      0% { opacity: 0; transform: translateY(20px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<!-- Chatbot Floating Button -->
+<div class="fixed bottom-6 right-6 z-50">
+  <button id="chat-toggle" class="bg-indigo-600 text-white w-14 h-14 rounded-full shadow-lg hover:bg-indigo-700 transition duration-300">
+    💬
+  </button>
+</div>
+
+<!-- Chatbot Panel -->
+<div id="chat-panel" class="hidden fixed bottom-20 right-6 w-80 max-w-full bg-white border border-gray-300 rounded-xl shadow-xl z-50 fade-slide">
+  <div class="flex items-center justify-between p-4 border-b">
+    <h3 class="text-sm font-semibold text-indigo-700">CareerSync AI Assistant</h3>
+    <button id="chat-close" class="text-gray-400 hover:text-gray-600">&times;</button>
+  </div>
+  <div id="chat-body" class="p-4 h-64 overflow-y-auto text-sm space-y-2">
+    <div class="text-gray-500 italic">Hello 👋 I'm your AI Assistant. How can I help?</div>
+  </div>
+  <form id="chat-form" class="flex p-3 border-t">
+    <input id="chat-input" type="text" placeholder="Type a message..." class="flex-1 px-3 py-1 border rounded-l-md border-gray-300 focus:outline-none focus:ring focus:border-indigo-400 text-sm" />
+    <button type="submit" class="bg-indigo-600 text-white px-4 py-1 rounded-r-md hover:bg-indigo-700 text-sm">Send</button>
+  </form>
+</div>
+
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen font-sans">
+
+  <div class="max-w-7xl mx-auto px-4 py-10">
+    
+    <!-- Header -->
+    <div class="flex justify-between items-center mb-10 fade-slide">
+      <div>
+        <h1 class="text-3xl font-bold text-indigo-700">👋 Welcome back, {{ request.user.first_name|default:"Career Explorer" }}!</h1>
+        <p class="text-sm text-gray-600">Your career assistant is ready for today's tasks.</p>
+      </div>
+      <img src="https://cdn-icons-png.flaticon.com/512/3208/3208759.png" alt="Career illustration" class="w-24 hidden md:block">
+    </div>
+<!-- Stat Cards -->
+<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 fade-slide">
+  
+  <div class="bg-white rounded-2xl shadow-lg p-6 transition transform hover:scale-105">
+    <h2 class="text-sm text-gray-500">Career Match Score</h2>
+    <p class="text-2xl font-bold text-indigo-600">84%</p>
+  </div>
+
+  <div class="bg-white rounded-2xl shadow-lg p-6 transition transform hover:scale-105">
+    <h2 class="text-sm text-gray-500">Resume Status</h2>
+    <p class="text-lg font-semibold text-green-600">Uploaded</p>
+  </div>
+
+  <div class="bg-white rounded-2xl shadow-lg p-6 transition transform hover:scale-105">
+    <h2 class="text-sm text-gray-500">Skills Analyzed</h2>
+    <p class="text-2xl font-bold text-indigo-600">12</p>
+  </div>
+
+  <div class="bg-white rounded-2xl shadow-lg p-6 transition transform hover:scale-105">
+    <h2 class="text-sm text-gray-500">New Recommendations</h2>
+    <p class="text-lg font-semibold text-blue-600">4</p>
+  </div>
+
+</div>
+
+    <!-- Actions -->
+    <div class="mt-10 grid grid-cols-1 md:grid-cols-2 gap-8 fade-slide">
+      <div class="bg-indigo-600 rounded-xl p-6 text-white flex items-center justify-between hover:bg-indigo-700 transition">
+        <div>
+          <h3 class="text-lg font-bold">Take Career Quiz</h3>
+          <p class="text-sm opacity-80">Get fresh suggestions based on your skills.</p>
+        </div>
+        <img src="https://cdn-icons-png.flaticon.com/512/3658/3658752.png" class="w-14" alt="Quiz icon">
+      </div>
+
+      <div class="bg-white border border-gray-200 rounded-xl p-6 flex items-center justify-between hover:shadow-xl transition">
+        <div>
+          <h3 class="text-lg font-bold text-gray-800">Upload Resume</h3>
+          <p class="text-sm text-gray-500">Update your latest resume to improve results.</p>
+        </div>
+        <img src="https://cdn-icons-png.flaticon.com/512/727/727609.png" class="w-14" alt="Upload icon">
+      </div>
+    </div>
+
+    <!-- Notifications -->
+    <div class="mt-10 bg-white border-l-4 border-yellow-400 p-4 rounded shadow fade-slide">
+      <p class="text-sm text-yellow-700">⚠️ Your profile is 70% complete. Add more info to get better recommendations.</p>
+    </div>
+
+  </div>
+  <!-- Career Tip of the Day -->
+<div class="mt-10 fade-slide">
+  <div class="bg-white rounded-xl shadow-md p-6 flex items-start gap-4 border-l-4 border-blue-500">
+    <img src="https://cdn-icons-png.flaticon.com/512/3159/3159310.png" alt="Tip icon" class="w-10 h-10">
+    <div>
+      <h3 class="text-lg font-semibold text-blue-600">Career Tip of the Day</h3>
+      <p class="text-sm text-gray-700 mt-1" id="career-tip">
+        Loading tip...
+      </p>
+    </div>
+  </div>
+</div>
+<script>
+  const tips = [
+    "Customize your resume for each job you apply to.",
+    "Use keywords from job descriptions in your resume.",
+    "Practice STAR format for behavioral interviews.",
+    "Keep your LinkedIn profile updated.",
+    "Highlight achievements, not just responsibilities.",
+    "Quantify your impact with numbers.",
+    "Build projects to demonstrate your skills.",
+    "Take time to reflect on your career goals regularly.",
+    "Networking can open doors faster than applications.",
+    "Consistency beats intensity. Learn a bit every day."
+  ];
+
+  const randomTip = tips[Math.floor(Math.random() * tips.length)];
+  document.getElementById("career-tip").innerText = randomTip;
+  const toggleBtn = document.getElementById("chat-toggle");
+  const closeBtn = document.getElementById("chat-close");
+  const panel = document.getElementById("chat-panel");
+  const form = document.getElementById("chat-form");
+  const input = document.getElementById("chat-input");
+  const body = document.getElementById("chat-body");
+
+  toggleBtn.addEventListener("click", () => {
+    panel.classList.toggle("hidden");
+  });
+
+  closeBtn.addEventListener("click", () => {
+    panel.classList.add("hidden");
+  });
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const msg = input.value.trim();
+    if (!msg) return;
+
+    // Append user message
+    body.innerHTML += `<div class="text-right"><span class="bg-indigo-100 text-indigo-800 px-3 py-1 rounded-lg inline-block">${msg}</span></div>`;
+    
+    // Scroll to bottom
+    body.scrollTop = body.scrollHeight;
+
+  
+    // Fetch real AI response from Django backend
+ setTimeout(() => {
+    const replies = [
+      "I'm still learning. 🤖",
+      "Great question! Let me look into that for you.",
+      "Have you uploaded your resume yet?",
+      "Based on your skills, Data Science might suit you!",
+      "Interesting... Try taking the career quiz!",
+      "I'm CareerSync Assistant – always here to help!"
+    ];
+    const reply = replies[Math.floor(Math.random() * replies.length)];
+    body.innerHTML += `<div><span class="bg-gray-100 text-gray-800 px-3 py-1 rounded-lg inline-block">${reply}</span></div>`;
+    body.scrollTop = body.scrollHeight;
+  }, 1000);
+    input.value = "";
+  });
+  //   function getCookie(name) {
+  //   let cookieValue = null;
+  //   if (document.cookie && document.cookie !== "") {
+  //     const cookies = document.cookie.split(";");
+  //     for (let i = 0; i < cookies.length; i++) {
+  //       const cookie = cookies[i].trim();
+  //       if (cookie.substring(0, name.length + 1) === (name + "=")) {
+  //         cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+  //         break;
+  //       }
+  //     }
+  //   }
+  //   return cookieValue;
+  // }
+</script>
+
+
+</body>
+</html>
